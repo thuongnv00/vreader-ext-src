@@ -28,6 +28,7 @@ class ToolbarView(
         promptText = "Input params (mỗi dòng 1 param)"
         prefWidth  = 300.0
     }
+    private var lastDevice: String = "emulator-5554" 
 
     init {
         spacing = 8.0
@@ -39,6 +40,8 @@ class ToolbarView(
         val btnBuild = makeButton("📦 Build", "#FF9800")
         val btnClear = makeButton("🗑 Clear",  "#666666")
         val btnDeploy = makeButton("📱 Deploy", "#9C27B0")
+        val btnPair = makeButton("🔗 Pair", "#607D8B")
+        val btnManage = makeButton("🗂 Manage", "#455A64")
 
         // Label params
         val paramLabel = Label("Params:").apply {
@@ -50,6 +53,8 @@ class ToolbarView(
         btnBuild.setOnAction { buildExtension() }
         btnClear.setOnAction { result.clear() }
         btnDeploy.setOnAction { deployToDevice() }
+        btnPair.setOnAction { showPairDialog() }
+        btnManage.setOnAction { showManageDialog() }
 
         val spacer = Region().apply { HBox.setHgrow(this, Priority.ALWAYS) }
 
@@ -58,7 +63,7 @@ class ToolbarView(
                 Separator(),
                 paramLabel, paramField,
                 Separator(),
-                btnBuild,btnDeploy, btnClear,
+                btnBuild, btnDeploy, btnPair, btnManage, btnClear,
                 spacer,
         )
 
@@ -428,7 +433,7 @@ class ToolbarView(
             return
         }
 
-        val dialog = TextInputDialog("emulator-5554").apply {
+        val dialog = TextInputDialog(lastDevice).apply {
             title = "Deploy qua ADB"
             headerText = "Nhập thiết bị\n- Emulator: emulator-5554\n- WiFi: 192.168.1.x:5555"
             contentText = "Thiết bị:"
@@ -436,8 +441,9 @@ class ToolbarView(
 
         dialog.showAndWait().ifPresent { device ->
             if (device.isBlank()) return@ifPresent
+            lastDevice = device
             result.clear()
-            result.log("📱 Đang deploy tới $device...")
+            result.log("📱 Đang deploy tới $lastDevice...")
 
             thread {
                 try {
@@ -507,6 +513,149 @@ class ToolbarView(
                 contentText = msg
                 showAndWait()
             }
+        }
+    }
+
+    // ── Ghép nối không dây (Pairing) ──────────────────────────────────────────
+
+    private fun showPairDialog() {
+        val dialog = Dialog<Pair<String, String>>().apply {
+            title = "Ghép nối không dây (ADB Pair)"
+            headerText = "Nhập thông tin Ghép nối từ điện thoại\n(Mục: Ghép nối thiết bị bằng mã ghép nối)"
+        }
+
+        val btnType = ButtonType("Xác nhận", ButtonBar.ButtonData.OK_DONE)
+        dialog.dialogPane.buttonTypes.addAll(btnType, ButtonType.CANCEL)
+
+        val grid = GridPane().apply {
+            hgap = 10.0
+            vgap = 10.0
+            padding = Insets(20.0, 150.0, 10.0, 10.0)
+        }
+        val ipField = TextField().apply { promptText = "192.168.1.x:xxxxx" }
+        val codeField = TextField().apply { promptText = "6 chữ số" }
+
+        grid.add(Label("IP:Cổng ghép nối:"), 0, 0)
+        grid.add(ipField, 1, 0)
+        grid.add(Label("Mã ghép nối:"), 0, 1)
+        grid.add(codeField, 1, 1)
+
+        dialog.dialogPane.content = grid
+        dialog.setResultConverter { if (it == btnType) Pair(ipField.text, codeField.text) else null }
+
+        dialog.showAndWait().ifPresent { (ipPort, code) ->
+            if (ipPort.isBlank() || code.isBlank()) return@ifPresent
+            result.clear()
+            result.log("🔗 Đang ghép nối với $ipPort...")
+            thread {
+                val output = runAdbWithInput("pair $ipPort", code)
+                result.log(output)
+                if (output.contains("paired")) {
+                    showInfo("Ghép nối thành công!\nBây giờ bạn có thể dùng nút Deploy với IP kết nối.")
+                } else {
+                    result.log("❌ Ghép nối thất bại!", isError = true)
+                }
+            }
+        }
+    }
+
+    private fun runAdbWithInput(command: String, input: String): String {
+        return try {
+            val process = ProcessBuilder(*("adb $command").split(" ").toTypedArray())
+                    .redirectErrorStream(true)
+                    .start()
+            val writer = process.outputStream.bufferedWriter()
+            writer.write(input)
+            writer.newLine()
+            writer.flush()
+            process.waitFor()
+            process.inputStream.bufferedReader().readText().trim()
+        } catch (e: Exception) {
+            "Error: ${e.message}"
+        }
+    }
+
+    // ── Quản lý Extension trên thiết bị ───────────────────────────────────────
+
+    private fun showManageDialog() {
+        val deviceInput = TextInputDialog(lastDevice).apply {
+            title = "Quản lý Extension"
+            headerText = "Nhập ID thiết bị để quét danh sách extension"
+            contentText = "Thiết bị (ID hoặc IP:Port):"
+        }
+
+        deviceInput.showAndWait().ifPresent { device ->
+            if (device.isBlank()) return@ifPresent
+            lastDevice = device
+
+            val dialog = Dialog<Unit>().apply {
+                title = "Quản lý Extension - $device"
+            }
+            val btnClose = ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE)
+            dialog.dialogPane.buttonTypes.add(btnClose)
+
+            val listView = ListView<String>().apply {
+                setPrefSize(350.0, 400.0)
+                style = "-fx-background-color: #2b2b2b; -fx-control-inner-background: #2b2b2b; -fx-text-fill: #bbbbbb;"
+            }
+
+            val btnUninstall = Button("🗑 Gỡ cài đặt").apply {
+                style = """
+                    -fx-background-color: #f44336;
+                    -fx-text-fill: white;
+                    -fx-font-weight: bold;
+                    -fx-padding: 8 16;
+                    -fx-cursor: hand;
+                """.trimIndent()
+                maxWidth = Double.MAX_VALUE
+            }
+
+            val container = VBox(10.0, Label("Các extension hiện có trên điện thoại:").apply { style = "-fx-text-fill: #bbbbbb;" }, listView, btnUninstall).apply {
+                padding = Insets(15.0)
+                style = "-fx-background-color: #3c3f41;"
+            }
+            dialog.dialogPane.content = container
+
+            fun refresh() {
+                listView.items.clear()
+                thread {
+                    val output = runAdb("-s $device shell ls /sdcard/Android/data/com.kenshin.vreader2/files/extensions/")
+                    val lines = output.split("\n", "\r")
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() && !it.contains("error") && !it.contains("device not found") }
+                    
+                    Platform.runLater {
+                        if (lines.isEmpty()) {
+                            listView.items.add("(Không tìm thấy extension nào)")
+                        } else {
+                            listView.items.addAll(lines)
+                        }
+                    }
+                }
+            }
+
+            btnUninstall.setOnAction {
+                val selected = listView.selectionModel.selectedItem
+                if (selected == null || selected == "(Không tìm thấy extension nào)") return@setOnAction
+
+                val confirm = Alert(Alert.AlertType.CONFIRMATION).apply {
+                    title = "Xác nhận gỡ"
+                    headerText = "Gỡ bỏ extension '$selected'?"
+                    contentText = "Hành động này sẽ xóa vĩnh viễn dữ liệu extension này trên thiết bị."
+                }
+                if (confirm.showAndWait().get() == ButtonType.OK) {
+                    thread {
+                        runAdb("-s $device shell rm -rf /sdcard/Android/data/com.kenshin.vreader2/files/extensions/$selected")
+                        Platform.runLater {
+                            result.log("🗑 Đã gỡ bỏ: $selected")
+                            refresh()
+                        }
+                    }
+                }
+            }
+
+            refresh()
+            dialog.show()
         }
     }
 }

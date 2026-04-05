@@ -4,12 +4,15 @@ import javafx.scene.control.*
 import javafx.scene.layout.VBox
 import javafx.stage.DirectoryChooser
 import java.io.File
+import java.util.prefs.Preferences
 
 class ExtensionTreeView : VBox() {
 
     val treeView = TreeView<FileItem>()
     var onFileSelected: ((File) -> Unit)? = null
     var workspaceDir: File? = null
+    private val prefs = Preferences.userNodeForPackage(ExtensionTreeView::class.java)
+    private val PREF_WORKSPACE = "last_workspace_path"
 
     init {
         val btnOpen    = Button("📁 Mở thư mục").apply { maxWidth = Double.MAX_VALUE }
@@ -43,11 +46,18 @@ class ExtensionTreeView : VBox() {
             """.trimIndent()
         }
 
-        // Tự động mở workspace tại thư mục chứa jar/app
-        val autoWorkspace = detectWorkspace()
-        if (autoWorkspace != null) {
-            workspaceDir = autoWorkspace
-            refreshTree(autoWorkspace)
+        // Tự động mở workspace: Ưu tiên cache, sau đó là detectWorkspace
+        val savedPath = prefs.get(PREF_WORKSPACE, null)
+        val initialDir = if (savedPath != null) {
+            val f = File(savedPath)
+            if (f.exists() && f.isDirectory) f else detectWorkspace()
+        } else {
+            detectWorkspace()
+        }
+
+        if (initialDir != null) {
+            workspaceDir = initialDir
+            refreshTree(initialDir)
         }
     }
 
@@ -73,6 +83,7 @@ class ExtensionTreeView : VBox() {
         }
         val dir = chooser.showDialog(scene?.window) ?: return
         workspaceDir = dir
+        prefs.put(PREF_WORKSPACE, dir.absolutePath)
         refreshTree(dir)
     }
 

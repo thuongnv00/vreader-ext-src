@@ -85,6 +85,22 @@
 }
 
 .code-area .semicolon {
+    -fx-fill: #858585 !important;
+}
+
+.code-area .comma {
+    -fx-fill: #858585 !important;
+}
+
+.code-area .op {
+    -fx-fill: #858585 !important;
+}
+
+.code-area .key {
+    -fx-fill: #9cdcfe !important;
+}
+
+.code-area .identifier {
     -fx-fill: #d4d4d4 !important;
 }
 
