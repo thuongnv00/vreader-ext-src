@@ -1,0 +1,214 @@
+.root {
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: #d4d4d4;
+}
+
+/* Code area background */
+.code-area {
+    -fx-background-color: #1e1e1e;
+}
+
+.code-area .content {
+    -fx-background-color: #1e1e1e;
+}
+
+.code-area .paragraph-box:has-caret {
+    -fx-background-color: #2d2d2d;
+}
+
+.code-area .caret {
+    -fx-stroke: #aeafad;
+}
+
+.code-area .selection {
+    -fx-fill: #264f78;
+}
+
+/* Line numbers */
+.lineno {
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: #858585;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 13px;
+    -fx-padding: 0 12 0 8;
+    -fx-border-color: transparent #3c3c3c transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+/* Default text color */
+.code-area .text {
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 13px;
+    -fx-fill: #d4d4d4;
+}
+
+/* Keywords: function, var, let, const, if, else, return... */
+.keyword {
+    -fx-fill: #569cd6;
+    -fx-font-weight: bold;
+}
+
+/* API keywords: fetch, Response, Html... */
+.api {
+    -fx-fill: #dcdcaa;
+}
+
+/* Strings */
+.string {
+    -fx-fill: #ce9178;
+}
+
+/* Comments */
+.comment {
+    -fx-fill: #6a9955;
+    -fx-font-style: italic;
+}
+
+/* Numbers */
+.number {
+    -fx-fill: #b5cea8;
+}
+
+/* Parentheses */
+.paren {
+    -fx-fill: #ffd700;
+}
+
+/* Braces */
+.brace {
+    -fx-fill: #da70d6;
+}
+
+/* Tabs */
+.tab-pane {
+    -fx-background-color: #252526;
+}
+
+.tab-pane .tab-header-area {
+    -fx-background-color: #252526;
+}
+
+.tab {
+    -fx-background-color: #2d2d2d;
+    -fx-text-fill: #969696;
+}
+
+.tab:selected {
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: #ffffff;
+    -fx-border-color: #007acc transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.tab .tab-label {
+    -fx-text-fill: #969696;
+}
+
+.tab:selected .tab-label {
+    -fx-text-fill: #ffffff;
+}
+
+/* List view */
+.list-view {
+    -fx-background-color: #1e1e1e;
+}
+
+.list-cell {
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: #d4d4d4;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 12px;
+    -fx-padding: 4 8 4 8;
+}
+
+.list-cell:selected {
+    -fx-background-color: #094771;
+}
+
+.list-cell:hover {
+    -fx-background-color: #2a2d2e;
+}
+
+/* Tree view */
+.tree-view {
+    -fx-background-color: #252526;
+}
+
+.tree-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #cccccc;
+    -fx-font-size: 13px;
+    -fx-padding: 2 8 2 4;
+}
+
+.tree-cell:selected {
+    -fx-background-color: #094771;
+}
+
+.tree-cell:hover {
+    -fx-background-color: #2a2d2e;
+}
+
+/* Text area (log/json) */
+.text-area {
+    -fx-background-color: #1e1e1e;
+    -fx-control-inner-background: #1e1e1e;
+    -fx-text-fill: #d4d4d4;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 12px;
+}
+
+.text-area .content {
+    -fx-background-color: #1e1e1e;
+}
+
+/* Split pane */
+.split-pane {
+    -fx-background-color: #1e1e1e;
+    -fx-padding: 0;
+}
+
+.split-pane-divider {
+    -fx-background-color: #3c3c3c;
+    -fx-padding: 0 1 0 1;
+}
+
+/* Labels */
+.label {
+    -fx-text-fill: #cccccc;
+}
+
+/* Buttons */
+.button {
+    -fx-background-color: #3c3c3c;
+    -fx-text-fill: #cccccc;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #505050;
+}
+
+/* Scroll bar */
+.scroll-bar {
+    -fx-background-color: #1e1e1e;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #424242;
+    -fx-background-radius: 4;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #686868;
+}
+
+.scroll-bar .track {
+    -fx-background-color: #1e1e1e;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: #1e1e1e;
+    -fx-padding: 2;
+}

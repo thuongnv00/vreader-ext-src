@@ -1,0 +1,7 @@
+.keyword { -fx-fill: #569cd6; -fx-font-weight: bold; }
+.api     { -fx-fill: #dcdcaa; }
+.string  { -fx-fill: #ce9178; }
+.comment { -fx-fill: #6a9955; -fx-font-style: italic; }
+.number  { -fx-fill: #b5cea8; }
+.paren   { -fx-fill: #ffd700; }
+.brace   { -fx-fill: #da70d6; }
