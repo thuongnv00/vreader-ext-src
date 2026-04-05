@@ -18,22 +18,28 @@ class CodeEditorView : VBox() {
     private val keywords = arrayOf(
             "function", "var", "let", "const", "return", "if", "else",
             "for", "while", "break", "continue", "new", "this", "null",
-            "undefined", "true", "false", "typeof", "instanceof"
+            "undefined", "true", "false", "typeof", "instanceof",
+            "async", "await", "export", "import", "class", "extends", "try", "catch", "finally", "throw"
     )
 
     private val apiKeywords = arrayOf(
-            "fetch", "Response", "Html", "Console", "load", "sleep"
+            "fetch", "Response", "Html", "Console", "load", "sleep",
+            "console", "URL", "document", "window", "JSON", "Promise"
     )
 
     private val pattern: Pattern by lazy {
         Pattern.compile(
                 "(?<KEYWORD>${keywords.joinToString("|") { "\\b$it\\b" }})" +
                         "|(?<API>${apiKeywords.joinToString("|") { "\\b$it\\b" }})" +
-                        "|(?<STRING>\"[^\"]*\"|'[^']*')" +
-                        "|(?<COMMENT>//[^\n]*)" +
+                        "|(?<FUNCTION>\\b[a-zA-Z_]\\w*(?=\\s*\\())" +
+                        "|(?<MEMBER>\\.[a-zA-Z_]\\w*\\b)" +
+                        "|(?<STRING>\"[^\"]*\"|'[^']*'|`[^`]*`)" +
+                        "|(?<COMMENT>//[^\n]*|/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/)" +
                         "|(?<NUMBER>\\b\\d+(\\.\\d+)?\\b)" +
                         "|(?<PAREN>[()])" +
-                        "|(?<BRACE>[{}])"
+                        "|(?<BRACE>[{}])" +
+                        "|(?<BRACKET>[\\[\\]])" +
+                        "|(?<SEMICOLON>;)"
         )
     }
 
@@ -90,11 +96,15 @@ function execute() {
             val styleClass = when {
                 matcher.group("KEYWORD") != null -> "keyword"
                 matcher.group("API")     != null -> "api"
+                matcher.group("FUNCTION") != null -> "function"
+                matcher.group("MEMBER")   != null -> "member"
                 matcher.group("STRING")  != null -> "string"
                 matcher.group("COMMENT") != null -> "comment"
                 matcher.group("NUMBER")  != null -> "number"
                 matcher.group("PAREN")   != null -> "paren"
                 matcher.group("BRACE")   != null -> "brace"
+                matcher.group("BRACKET") != null -> "bracket"
+                matcher.group("SEMICOLON") != null -> "semicolon"
                 else -> null
             }
             spansBuilder.add(emptyList(), matcher.start() - lastEnd)

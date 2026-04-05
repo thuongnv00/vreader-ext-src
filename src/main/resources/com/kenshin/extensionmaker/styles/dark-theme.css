@@ -37,46 +37,55 @@
 
 /* Default text color */
 .code-area .text {
-    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-family: "JetBrains Mono", "Consolas", monospace;
     -fx-font-size: 13px;
     -fx-fill: #d4d4d4;
 }
 
-/* Keywords: function, var, let, const, if, else, return... */
-.keyword {
-    -fx-fill: #569cd6;
-    -fx-font-weight: bold;
+/* Specificity booster: .code-area .[class] */
+.code-area .keyword {
+    -fx-fill: #569cd6 !important;
 }
 
-/* API keywords: fetch, Response, Html... */
-.api {
-    -fx-fill: #dcdcaa;
+.code-area .api {
+    -fx-fill: #4ec9b0 !important;
 }
 
-/* Strings */
-.string {
-    -fx-fill: #ce9178;
+.code-area .function {
+    -fx-fill: #dcdcaa !important;
 }
 
-/* Comments */
-.comment {
-    -fx-fill: #6a9955;
+.code-area .member {
+    -fx-fill: #9cdcfe !important;
+}
+
+.code-area .string {
+    -fx-fill: #ce9178 !important;
+}
+
+.code-area .comment {
+    -fx-fill: #6a9955 !important;
     -fx-font-style: italic;
 }
 
-/* Numbers */
-.number {
-    -fx-fill: #b5cea8;
+.code-area .number {
+    -fx-fill: #b5cea8 !important;
 }
 
-/* Parentheses */
-.paren {
-    -fx-fill: #ffd700;
+.code-area .paren {
+    -fx-fill: #ffd700 !important;
 }
 
-/* Braces */
-.brace {
-    -fx-fill: #da70d6;
+.code-area .brace {
+    -fx-fill: #da70d6 !important;
+}
+
+.code-area .bracket {
+    -fx-fill: #179fff !important;
+}
+
+.code-area .semicolon {
+    -fx-fill: #d4d4d4 !important;
 }
 
 /* Tabs */
